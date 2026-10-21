@@ -1,0 +1,8 @@
+name = "Ordinatics"
+version = "0.3.0"
+description = "Transfinite declarations: ordinal limit, successor, and application over an abstract forming substrate."
+
+defaultTargets = ["Ordinatics"]
+
+[[lean_lib]]
+name = "Ordinatics"

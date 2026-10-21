@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/TimeLordRaps/hypermath.git",
+  "commit": "1db85b32286eeb882e2604c826669bc231029f90",
+  "distribution": "hypermath-foundations",
+  "version": "0.1.0"
+}

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper when using the mathematical framework."
+title: Ordinatics
+type: software
+version: 0.3.0
+authors:
+  - family-names: Roost
+    given-names: Tyler
+    orcid: "https://orcid.org/0009-0007-7850-489X"
+repository-code: "https://github.com/TimeLordRaps/ordinatics"
+abstract: "Exact ordinal arithmetic, ordinal calculus, dynamical systems, and bounded typed satisfaction."
+keywords:
+  - ordinal-arithmetic
+  - ordinal-calculus
+  - veblen-hierarchy
+  - ordinal-dynamics
+  - logic
+license: Apache-2.0
+preferred-citation:
+  type: manuscript
+  title: "Ordinal Arithmetic: An Ordinal-First Metalanguage Approach to Definable Arithmetic Truth"
+  authors:
+    - family-names: Roost
+      given-names: Tyler
+      orcid: "https://orcid.org/0009-0007-7850-489X"
+  year: 2026
+  url: "https://github.com/TimeLordRaps/ordinatics/blob/main/paper/ordinal_arithmetic.pdf"

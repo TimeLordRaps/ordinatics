@@ -29,14 +29,14 @@ dependencies = []
 [project.optional-dependencies]
 symbolic = ["sympy>=1.13.3,<2"]
 scientific = ["sympy>=1.13.3,<2", "numpy>=1.26", "scipy>=1.11"]
-verification = ["hypermath-foundations[verification]==0.1.0"]
+verification = ["hypermath-foundations[verification]==0.1.1"]
 test = [
   "pytest>=8.0",
   "pytest-timeout>=2.3",
   "sympy>=1.13.3,<2",
   "numpy>=1.26",
   "scipy>=1.11",
-  "hypermath-foundations[verification]==0.1.0",
+  "hypermath-foundations==0.1.1",
 ]
 dev = [
   "pytest>=8.0",
@@ -48,7 +48,7 @@ dev = [
   "sympy>=1.13.3,<2",
   "numpy>=1.26",
   "scipy>=1.11",
-  "hypermath-foundations[verification]==0.1.0",
+  "hypermath-foundations==0.1.1",
 ]
 release = [
   "build>=1.2",

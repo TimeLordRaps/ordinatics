@@ -352,13 +352,13 @@ def test_bootstrap_binds_wheel_metadata_and_bytes_before_index_free_install(sour
         if "wheel" not in command:
             return
         directory = Path(command[command.index("--wheel-dir") + 1])
-        wheel = directory / "hypermath_foundations-0.1.0-py3-none-any.whl"
+        wheel = directory / "hypermath_foundations-0.1.1-py3-none-any.whl"
         version = "9.0.0" if mutation == "version" else VERSION
         contents = (root / "src/hypermath_foundations/__init__.py").read_bytes()
         if mutation == "python_bytes":
             contents = b"changed\n"
         with zipfile.ZipFile(wheel, "w") as archive:
-            archive.writestr("hypermath_foundations-0.1.0.dist-info/METADATA",
+            archive.writestr("hypermath_foundations-0.1.1.dist-info/METADATA",
                              f"Name: {DISTRIBUTION}\nVersion: {version}\n")
             archive.writestr("hypermath_foundations/__init__.py", contents)
 

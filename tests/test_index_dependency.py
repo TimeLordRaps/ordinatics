@@ -15,16 +15,16 @@ SPEC = importlib.util.spec_from_file_location("index_dependency_checker", CHECKE
 checker = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(checker)
 
-DIST_INFO = "hypermath_foundations-0.1.0.dist-info"
-WHEEL_NAME = "hypermath_foundations-0.1.0-py3-none-any.whl"
+DIST_INFO = "hypermath_foundations-0.1.1.dist-info"
+WHEEL_NAME = "hypermath_foundations-0.1.1-py3-none-any.whl"
 RECORD_NAME = f"{DIST_INFO}/RECORD"
 
 
 def payload():
     return {
-        "hypermath_foundations/__init__.py": b"VERSION = '0.1.0'\n",
+        "hypermath_foundations/__init__.py": b"VERSION = '0.1.1'\n",
         "hypermath_foundations/_baseline.py": b"ALLOWED_AXIOMS = ('reviewed',)\n",
-        f"{DIST_INFO}/METADATA": b"Metadata-Version: 2.4\nName: hypermath-foundations\nVersion: 0.1.0\n\nDescription\n",
+        f"{DIST_INFO}/METADATA": b"Metadata-Version: 2.4\nName: hypermath-foundations\nVersion: 0.1.1\n\nDescription\n",
         f"{DIST_INFO}/WHEEL": b"Wheel-Version: 1.0\nGenerator: original\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n",
         f"{DIST_INFO}/entry_points.txt": b"[console_scripts]\nhypermath-foundations = hypermath_foundations.__main__:main\n",
         f"{DIST_INFO}/licenses/LICENSE": b"MIT license fixture\n",
@@ -176,7 +176,7 @@ def test_added_or_removed_payload_is_rejected(pair, change):
         checker.compare_wheels(qualified, published)
 
 
-@pytest.mark.parametrize("field,replacement", [(b"Version: 0.1.0", b"Version: 9.0.0"), (b"Name: hypermath-foundations", b"Name: unrelated")])
+@pytest.mark.parametrize("field,replacement", [(b"Version: 0.1.1", b"Version: 9.0.0"), (b"Name: hypermath-foundations", b"Name: unrelated")])
 def test_wrong_distribution_identity_is_rejected_even_when_both_wheels_match(pair, field, replacement):
     qualified, published = pair
     members = payload()
@@ -190,7 +190,7 @@ def test_wrong_distribution_identity_is_rejected_even_when_both_wheels_match(pai
 def test_duplicate_metadata_identity_is_rejected(pair):
     qualified, published = pair
     members = payload()
-    members[f"{DIST_INFO}/METADATA"] = members[f"{DIST_INFO}/METADATA"].replace(b"Version: 0.1.0", b"Version: 0.1.0\nVersion: 9.0.0")
+    members[f"{DIST_INFO}/METADATA"] = members[f"{DIST_INFO}/METADATA"].replace(b"Version: 0.1.1", b"Version: 0.1.1\nVersion: 9.0.0")
     write_wheel(published, members)
     with pytest.raises(checker.WheelQualificationError, match="ambiguous"):
         checker.compare_wheels(qualified, published)
@@ -217,7 +217,7 @@ def test_unsafe_archive_member_paths_are_rejected(pair, path):
 
 def test_exactly_one_wheel_per_directory_is_required(pair):
     qualified, published = pair
-    write_wheel(published, payload(), filename="hypermath_foundations-0.1.0-1-py3-none-any.whl")
+    write_wheel(published, payload(), filename="hypermath_foundations-0.1.1-1-py3-none-any.whl")
     with pytest.raises(checker.WheelQualificationError, match="exactly one"):
         checker.compare_wheels(qualified, published)
 

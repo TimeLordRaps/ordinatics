@@ -25,8 +25,8 @@ from email.parser import BytesParser
 from pathlib import Path
 
 DISTRIBUTION = "hypermath-foundations"
-VERSION = "0.1.0"
-DIST_INFO = "hypermath_foundations-0.1.0.dist-info"
+VERSION = "0.1.1"
+DIST_INFO = "hypermath_foundations-0.1.1.dist-info"
 MAX_MEMBER_BYTES = 32 * 1024 * 1024
 MAX_WHEEL_BYTES = 128 * 1024 * 1024
 
@@ -47,7 +47,7 @@ def _one_wheel(directory: Path) -> Path:
     parts = wheel.name.removesuffix(".whl").split("-")
     name = re.sub(r"[-_.]+", "-", parts[0]).lower()
     if len(parts) not in (5, 6) or name != DISTRIBUTION or parts[1] != VERSION:
-        raise WheelQualificationError("wheel filename must identify hypermath-foundations 0.1.0")
+        raise WheelQualificationError("wheel filename must identify hypermath-foundations 0.1.1")
     return wheel
 
 
@@ -170,7 +170,7 @@ def _payload(wheel: Path) -> dict[str, bytes]:
         raise WheelQualificationError("wheel distribution metadata is malformed or ambiguous")
     name = re.sub(r"[-_.]+", "-", str(metadata["Name"])).lower()
     if name != DISTRIBUTION or str(metadata["Version"]) != VERSION:
-        raise WheelQualificationError("wheel metadata must identify hypermath-foundations 0.1.0")
+        raise WheelQualificationError("wheel metadata must identify hypermath-foundations 0.1.1")
     _validate_record(payload, record_name)
     del payload[record_name]
     payload[metadata_name] = payload[metadata_name].replace(b"\r\n", b"\n")

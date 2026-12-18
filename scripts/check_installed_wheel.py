@@ -58,8 +58,15 @@ def main() -> None:
             "assert module.evaluate(phi) is True, 'semantics evaluation failed'; "
             "d = module.delta(lambda a: 2 * a, 0); "
             "assert d == 2, 'difference operator failed'; "
-            "fp = module.find_fixed_point(lambda a: 1 + a, 0); "
-            "assert fp == module.OMEGA, 'fixed point search failed'; "
+            "fp = module.find_fixed_point(lambda a: module.ZERO, 3); "
+            "assert fp == module.ZERO, 'finite fixed point search failed'\n"
+            # A finite prefix of successor steps cannot certify a limit-stage result.
+            "try:\n"
+            "    module.find_fixed_point(lambda a: 1 + a, 0, max_steps=5)\n"
+            "except ValueError as error:\n"
+            "    assert 'finite prefix does not certify' in str(error), str(error)\n"
+            "else:\n"
+            "    raise AssertionError('finite search accepted a limit-stage fixed point')\n"
             "print('PASS: zero-dependency installed wheel is importable and usable with pure stdlib')"
         )
         run([str(python), "-I", "-c", stdlib_probe], cwd=root, timeout=30)

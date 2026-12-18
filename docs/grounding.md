@@ -1,6 +1,6 @@
 # Hypermath dependency and grounding evidence
 
-Ordinatics 0.2 depends on the `hypermath-foundations==0.1.0` distribution and
+The optional grounding tooling uses the `hypermath-foundations==0.1.1` distribution and
 imports its `hypermath_foundations` package. This project is separate from the
 unrelated package named `hypermath` on the Python Package Index (PyPI).
 
@@ -21,9 +21,12 @@ From an isolated environment in the Ordinatics checkout:
 
 ```console
 python scripts/bootstrap_foundation.py --timeout 120
-python -m pip install -e '.[dev,scientific,verification]'
+python -m pip install -e '.[dev,scientific]'
 python -m pip check
 ```
+
+The separate `verification` extra still requires Verifier Standard 2.0.0 through
+Hypermath. Do not treat the base-package test as a Verifier receipt.
 
 The bootstrap uses standard-library Python and Git before the package build.
 It fetches only the locked commit into `.dependencies/hypermath`. A pre-existing

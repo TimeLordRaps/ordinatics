@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPOSITORY = "https://github.com/TimeLordRaps/hypermath.git"
 DISTRIBUTION = "hypermath-foundations"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 
 class FoundationSourceError(RuntimeError):

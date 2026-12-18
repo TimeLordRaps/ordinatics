@@ -26,7 +26,7 @@ from typing import NamedTuple
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_REPOSITORY = "https://github.com/TimeLordRaps/hypermath.git"
 EXPECTED_DISTRIBUTION = "hypermath-foundations"
-EXPECTED_VERSION = "0.1.0"
+EXPECTED_VERSION = "0.1.1"
 EXPECTED_FIELDS = {"schema_version", "repository", "commit", "distribution", "version"}
 WHEEL_PIN = "ordinatics/_data/hypermath.json"
 MAX_PIN_BYTES = 64 * 1024

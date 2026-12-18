@@ -25,7 +25,7 @@ PIN = {
     "repository": "https://github.com/TimeLordRaps/hypermath.git",
     "commit": COMMIT,
     "distribution": "hypermath-foundations",
-    "version": "0.1.0",
+    "version": "0.1.1",
 }
 WHEEL_NAME = "ordinatics-0.2.0.dev0-py3-none-any.whl"
 WHEEL_RECORD = "ordinatics-0.2.0.dev0.dist-info/RECORD"

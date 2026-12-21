@@ -2,6 +2,8 @@ name: conformance
 
 on:
   push:
+    # PRs already run the same conformance suite for their head.
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

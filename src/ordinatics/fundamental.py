@@ -16,13 +16,11 @@ step). Here the index is the Hardy argument itself, so for ``n >= 1``
 ``hardy_fundamental(a, n) == a.fundamental_sequence(n - 1)``. Both are exact and
 tested against each other.
 
-Every descent terminates (this is transfinite induction below ``omega**omega``)
-but its length is not bounded by any function of the finite data that the
-ordinal's coefficients display: ``H_omega(n) = 2n``, ``H_{omega^2}(n) = n*2^n``,
-``H_{omega^3}(2) = 2048`` and ``H_{omega^4}(2)`` takes more than ``10**7`` steps.
-Every entry point therefore takes an explicit step budget. When the budget is
-exhausted :class:`HardyBudgetError` is raised; a value is returned only for a
-completed descent, never a partial or truncated one.
+Every descent terminates by transfinite induction on this domain. The step
+count depends on the ordinal and starting argument and can grow quickly.
+Descent entry points enforce a finite step budget. Exhaustion raises
+HardyBudgetError without returning a partial result. The step budget
+does not bound total time or memory.
 
 ``omega**omega`` itself is not an :class:`~ordinatics.ordinals.Ordinal`. Its
 fundamental sequence ``omega**omega[n] = omega**n`` is exposed separately by

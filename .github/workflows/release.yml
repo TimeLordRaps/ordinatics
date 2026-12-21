@@ -24,7 +24,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Require a protected-main commit and matching package version
+      - name: Require a verified annotated tag for this exact commit
+        id: tag-signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG_OBJECT="$(git rev-parse "${GITHUB_REF}^{tag}")"
+          export TAG_OBJECT
+          gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_OBJECT" > "$RUNNER_TEMP/tag-verification.json"
+          python scripts/check_release_tag.py "$RUNNER_TEMP/tag-verification.json"
+          printf 'tag_object=%s\n' "$TAG_OBJECT" >> "$GITHUB_OUTPUT"
+
+      - name: Require main lineage, matching package version, and conformance
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -34,7 +45,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           PACKAGE_VERSION="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           test "$VERSION" = "$PACKAGE_VERSION"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '[.check_runs[] | select(.name == "conformance-gate" and .conclusion == "success")] | length')" -ge 1
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '[.check_runs[] | select(.name == "conformance-gate" and .conclusion == "success" and .app.slug == "github-actions")] | length')" -ge 1
 
       - name: Re-run conformance on the tagged checkout
         run: |
@@ -70,16 +81,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          TAG_OBJECT="$(git rev-parse "$GITHUB_REF_NAME")"
-          TAG_VERIFIED="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_OBJECT" --jq '.verification.verified')"
-          TAG_REASON="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_OBJECT" --jq '.verification.reason')"
-          if test "$TAG_VERIFIED" = true; then
-            TAG_STATUS="SIGNED_AND_GITHUB_VERIFIED"
-          else
-            TAG_STATUS="NOT_GITHUB_VERIFIED"
-          fi
           {
-            printf 'Source tag signature status: **%s** (`%s`).\n\n' "$TAG_STATUS" "$TAG_REASON"
+            printf '%s\n\n' 'Source tag: annotated and GitHub-verified.'
             echo "Every uploaded asset is bound to the exact public commit by an external release manifest and GitHub artifact attestation. The wheel and source distribution published to PyPI are the same tested files attached here. Verify a GitHub asset with:"
             echo
             echo '```bash'
@@ -97,6 +100,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          LIVE_TAG="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq '.object.sha')"
+          test "$LIVE_TAG" = "${{ steps.tag-signature.outputs.tag_object }}"
           gh release create "$GITHUB_REF_NAME" \
             dist/*.zip dist/*.whl dist/*.tar.gz dist/*.manifest.json paper/*.pdf \
             --repo "$GITHUB_REPOSITORY" \

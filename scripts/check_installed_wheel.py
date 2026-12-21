@@ -49,6 +49,8 @@ def main() -> None:
             "module = importlib.import_module('ordinatics'); "
             "assert pathlib.Path(module.__file__).resolve().is_relative_to("
             "pathlib.Path(sys.prefix).resolve()), 'import did not come from the isolated environment'; "
+            "from ordinatics.calculation_receipts import verify_receipt; "
+            "assert not verify_receipt(None, expression=('poly', (1,))); "
             "assert 'sympy' not in sys.modules, 'sympy was eagerly imported on pure stdlib path'; "
             "assert 'numpy' not in sys.modules, 'numpy was eagerly imported on pure stdlib path'; "
             "assert 'scipy' not in sys.modules, 'scipy was eagerly imported on pure stdlib path'; "
@@ -80,7 +82,12 @@ def main() -> None:
                 "assert ordinatics.wrap(ordinatics.X) == Fraction(-1, 2), 'wrap specialization failed'; "
                 "p = (ordinatics.OMEGA**2 + 1).to_sympy(); "
                 "assert ordinatics.Ordinal.from_sympy(p) == ordinatics.OMEGA**2 + 1; "
-                "print('PASS: installed wheel interoperation with SymPy verified')"
+                "from ordinatics.calculation_receipts import calculation_receipt, verify_receipt; "
+                "h=('poly', (1,-1)); one=('poly', (1,)); e=('div', one, ('div', one, h)); "
+                "r=calculation_receipt(e, stages=(1,2)); "
+                "assert verify_receipt(r, expression=e, stages=(1,2)), r; "
+                "assert r.samples == ((1,None),(2,Fraction(1,2))) and r.standard_part == 1; "
+                "print('PASS: installed wheel interoperation and nested-domain receipt verified')"
             )
             run([str(python), "-I", "-c", symbolic_probe], cwd=root, timeout=30)
 

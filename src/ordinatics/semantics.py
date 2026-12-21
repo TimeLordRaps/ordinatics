@@ -21,8 +21,9 @@ from typing import Any
 from .ordinals import ONE, ZERO, Ordinal
 
 __all__ = [
-    "Term", "Formula", "Nat", "Var", "Add", "Mul", "Eq", "Lt", "Not",
-    "And", "Exists", "ForAll", "Truth", "rank", "free_variables", "evaluate",
+    "Term", "Formula", "Nat", "Var", "Add", "Mul", "Eq", "Lt", "Le", "Ne", "Not",
+    "And", "Or", "Implies", "Exists", "ForAll", "Truth", "rank", "free_variables",
+    "evaluate", "substitute",
     "OrdinaticsSemanticsError", "MalformedSyntaxError", "LanguageMembershipError",
     "FreeVariableError", "EvaluationLimitError",
 ]
@@ -176,6 +177,30 @@ class Lt(Formula):
 
 
 @dataclass(frozen=True, slots=True)
+class Le(Formula):
+    """Less-than-or-equal comparison of natural-number terms."""
+
+    left: Term
+    right: Term
+
+    def __post_init__(self) -> None:
+        _term(self.left)
+        _term(self.right)
+
+
+@dataclass(frozen=True, slots=True)
+class Ne(Formula):
+    """Inequality of natural-number terms."""
+
+    left: Term
+    right: Term
+
+    def __post_init__(self) -> None:
+        _term(self.left)
+        _term(self.right)
+
+
+@dataclass(frozen=True, slots=True)
 class Not(Formula):
     """Logical negation."""
 
@@ -188,6 +213,30 @@ class Not(Formula):
 @dataclass(frozen=True, slots=True)
 class And(Formula):
     """Logical conjunction, evaluated left to right with short-circuiting."""
+
+    left: Formula
+    right: Formula
+
+    def __post_init__(self) -> None:
+        _formula(self.left)
+        _formula(self.right)
+
+
+@dataclass(frozen=True, slots=True)
+class Or(Formula):
+    """Logical disjunction, evaluated left to right with short-circuiting."""
+
+    left: Formula
+    right: Formula
+
+    def __post_init__(self) -> None:
+        _formula(self.left)
+        _formula(self.right)
+
+
+@dataclass(frozen=True, slots=True)
+class Implies(Formula):
+    """Logical implication; false only when antecedent holds and consequent fails."""
 
     left: Formula
     right: Formula
@@ -250,7 +299,7 @@ class Truth(Formula):
 
 
 _TERM_TYPES = (Nat, Var, Add, Mul)
-_FORMULA_TYPES = (Eq, Lt, Not, And, Exists, ForAll, Truth)
+_FORMULA_TYPES = (Eq, Lt, Le, Ne, Not, And, Or, Implies, Exists, ForAll, Truth)
 
 
 @dataclass(slots=True)
@@ -284,14 +333,14 @@ def _children(node: object) -> tuple[Term | Formula, ...]:
     if kind is Var:
         _variable(node.name)
         return ()
-    if kind in (Add, Mul, Eq, Lt):
+    if kind in (Add, Mul, Eq, Lt, Le, Ne):
         _term(node.left)
         _term(node.right)
         return (node.left, node.right)
     if kind is Not:
         _formula(node.body)
         return (node.body,)
-    if kind is And:
+    if kind in (And, Or, Implies):
         _formula(node.left)
         _formula(node.right)
         return (node.left, node.right)
@@ -415,7 +464,7 @@ def evaluate(
                 values.append(node.value)
             elif kind is Var:
                 values.append(env[node.name])
-            elif kind in (Add, Mul, Eq, Lt):
+            elif kind in (Add, Mul, Eq, Lt, Le, Ne):
                 pending.append(("binary", kind))
                 pending.append(("eval", node.right, env))
                 pending.append(("eval", node.left, env))
@@ -424,6 +473,12 @@ def evaluate(
                 pending.append(("eval", node.body, env))
             elif kind is And:
                 pending.append(("and", node.right, env))
+                pending.append(("eval", node.left, env))
+            elif kind is Or:
+                pending.append(("or", node.right, env))
+                pending.append(("eval", node.left, env))
+            elif kind is Implies:
+                pending.append(("implies", node.right, env))
                 pending.append(("eval", node.left, env))
             elif kind in (Exists, ForAll):
                 pending.append(("quantifier_bound", node, env))
@@ -439,6 +494,10 @@ def evaluate(
                 values.append(left * right)
             elif kind is Eq:
                 values.append(left == right)
+            elif kind is Le:
+                values.append(left <= right)
+            elif kind is Ne:
+                values.append(left != right)
             else:
                 values.append(left < right)
         elif operation == "not":
@@ -448,6 +507,16 @@ def evaluate(
                 pending.append(("eval", instruction[1], instruction[2]))
             else:
                 values.append(False)
+        elif operation == "or":
+            if values.pop():
+                values.append(True)
+            else:
+                pending.append(("eval", instruction[1], instruction[2]))
+        elif operation == "implies":
+            if values.pop():
+                pending.append(("eval", instruction[1], instruction[2]))
+            else:
+                values.append(True)
         elif operation == "quantifier_bound":
             _, node, env = instruction
             bound = values.pop()
@@ -468,3 +537,110 @@ def evaluate(
             else:
                 pending.append(("quantifier_next", node, env, bound, index + 1))
     return bool(values.pop())
+
+
+def substitute(
+    node: Term | Formula,
+    variable: str,
+    replacement: Term,
+    *,
+    max_steps: int = 10_000,
+) -> Term | Formula:
+    """Replace free occurrences in bounded syntax without capturing variables.
+
+    A quantifier binds only its body, not its bound. Quoted sentences are
+    validated but are not rewritten. Validation, name scanning, and rewriting
+    share one work budget. This is not a wall-clock or allocation limit.
+    """
+    _variable(variable)
+    _term(replacement)
+    budget = _Budget(max_steps)
+    replacement_free = _analyze(Eq(replacement, Nat(0)), budget).free
+    target = Eq(node, Nat(0)) if type(node) in _TERM_TYPES else node
+    _formula(target)
+    if variable not in _analyze(target, budget).free:
+        return node
+
+    # Fresh names also avoid names bound anywhere in the editable tree. Quotes
+    # have their own closed scope and are never rewritten.
+    used = set(replacement_free)
+    used.add(variable)
+    scanning = [node]
+    visited: set[int] = set()
+    while scanning:
+        current = scanning.pop()
+        budget.take()
+        if id(current) in visited:
+            continue
+        visited.add(id(current))
+        if type(current) is Var:
+            used.add(current.name)
+        elif type(current) in (Exists, ForAll):
+            used.add(current.variable)
+        if type(current) is not Truth:
+            scanning.extend(_children(current))
+
+    fresh_index = 0
+    scopes: dict[str, list[str]] = {}
+    values: list[Term | Formula] = []
+    pending: list[tuple[Any, ...]] = [("visit", node)]
+    binary = (Add, Mul, Eq, Lt, Le, Ne, And, Or, Implies)
+    while pending:
+        budget.take()
+        task, *args = pending.pop()
+        if task == "visit":
+            (current,) = args
+            kind = type(current)
+            if kind is Var:
+                scope = scopes.get(current.name)
+                if scope:
+                    values.append(Var(scope[-1]) if scope[-1] != current.name else current)
+                else:
+                    values.append(replacement if current.name == variable else current)
+            elif kind in (Nat, Truth):
+                values.append(current)
+            elif kind in binary:
+                pending.extend((("binary", kind), ("visit", current.right), ("visit", current.left)))
+            elif kind is Not:
+                pending.extend((("not",), ("visit", current.body)))
+            elif kind in (Exists, ForAll):
+                name = current.variable
+                renamed = name
+                if name != variable and variable not in scopes and name in replacement_free:
+                    while True:
+                        budget.take()
+                        proposed = f"_ord_bound_{fresh_index}"
+                        fresh_index += 1
+                        if proposed not in used:
+                            renamed = proposed
+                            used.add(proposed)
+                            break
+                # Visit the bound before changing this name's scope.
+                pending.extend((
+                    ("quantifier", kind, renamed),
+                    ("leave", name),
+                    ("visit", current.body),
+                    ("enter", name, renamed),
+                    ("visit", current.bound),
+                ))
+            else:
+                raise MalformedSyntaxError("unsupported node in substitution")
+        elif task == "enter":
+            name, renamed = args
+            scopes.setdefault(name, []).append(renamed)
+        elif task == "leave":
+            (name,) = args
+            scopes[name].pop()
+            if not scopes[name]:
+                del scopes[name]
+        elif task == "binary":
+            (kind,) = args
+            right, left = values.pop(), values.pop()
+            values.append(kind(left, right))
+        elif task == "not":
+            values.append(Not(values.pop()))
+        elif task == "quantifier":
+            kind, renamed = args
+            body, bound = values.pop(), values.pop()
+            values.append(kind(renamed, bound, body))
+    return values.pop()

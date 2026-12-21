@@ -178,9 +178,42 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  lean-receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[symbolic]"
+      - run: python -u scripts/setup_lean.py
+      - name: Fetch pinned Mathlib and check receipt claims
+        env:
+          MATHLIB_REF: 56a005855ea17e0b0958f73ec801ae140b0a1679
+        run: |
+          set -euo pipefail
+          MATHLIB="$RUNNER_TEMP/ordinatics-mathlib"
+          git init "$MATHLIB"
+          git -C "$MATHLIB" fetch --depth 1 https://github.com/leanprover-community/mathlib4.git "$MATHLIB_REF"
+          git -C "$MATHLIB" checkout --detach FETCH_HEAD
+          test "$(git -C "$MATHLIB" rev-parse HEAD)" = "$MATHLIB_REF"
+          (cd "$MATHLIB" && lake exe cache get)
+          python lean-receipts/check_receipts.py --mathlib "$MATHLIB" \
+            --ordinatics-src src --output "$RUNNER_TEMP/ordinatics-receipt-check"
+      - name: Archive receipt proof results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lean-receipt-verification
+          path: ${{ runner.temp }}/ordinatics-receipt-check/*.txt
+          if-no-files-found: warn
+
   conformance-gate:
     if: always()
-    needs: [base, stdlib-smoke, release-integrity, release-reproducibility, installed-wheel-smoke, paper, presentation, lean]
+    needs: [base, stdlib-smoke, release-integrity, release-reproducibility, installed-wheel-smoke, paper, presentation, lean, lean-receipts]
     runs-on: ubuntu-latest
     steps:
       - name: Require every declared support and artifact check
@@ -192,6 +225,7 @@ jobs:
           WHEEL: ${{ needs.installed-wheel-smoke.result }}
           PAPER: ${{ needs.paper.result }}
           PRESENTATION: ${{ needs.presentation.result }}
+          LEAN_RECEIPTS: ${{ needs.lean-receipts.result }}
           LEAN: ${{ needs.lean.result }}
         run: |
           test "$BASE" = success
@@ -202,3 +236,4 @@ jobs:
           test "$PAPER" = success
           test "$PRESENTATION" = success
           test "$LEAN" = success
+          test "$LEAN_RECEIPTS" = success

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import unittest
 
-from ordinatics import ONE, OMEGA, Ordinal
+from ordinatics import OMEGA, ONE, Ordinal
 
 
 def nested(depth: int) -> Ordinal:

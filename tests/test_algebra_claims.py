@@ -28,8 +28,8 @@ import pytest
 import sympy as sp
 
 from ordinatics.algebra import (
-    X,
     PoleError,
+    X,
     complex_period,
     rational_function,
     rational_power_image,

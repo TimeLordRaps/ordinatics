@@ -14,6 +14,13 @@ All names below can be imported directly from `ordinatics`. Source docstrings sp
 - `a.to_sympy(symbol=None)`, `Ordinal.from_sympy(expr, symbol=None)`: exact polynomial representation. The symbol must be a commutative SymPy symbol; the default is `X`.
 - Ordinals support comparison, hashing, and readable string output. Finite ordinals compare equal to corresponding exact integers and share their hashes.
 
+Additional ordinal operations:
+
+- **divmod(a, b)** and **a.divmod(b)** give a left quotient and remainder:
+  a = b*q + r with r < b. Zero divisor raises ValueError.
+- **a.natural_pow(n)** takes a finite nonnegative exponent and iterates
+  natural multiplication. The zero power is one.
+
 ## Fundamental sequences and Hardy hierarchy
 
 Lazily exported from `ordinatics.fundamental`; standard library only. Every call that runs a descent takes `max_steps` (default 1,000,000).
@@ -41,6 +48,9 @@ Pass an ordinal through `.to_sympy()` explicitly to enter this algebra. Foreign 
 
 ## Bounded semantics
 
+Additional formula constructors: **Le**, **Ne**, **Or**, and **Implies**.
+Or and Implies short-circuit left to right. Evaluation remains bounded.
+
 - `Term`, `Formula`: base types for the supported syntax nodes.
 - `Nat`, `Var`, `Add`, `Mul`: natural-number terms.
 - `Eq`, `Lt`, `Not`, `And`, `Exists`, `ForAll`, `Truth`: formula constructors.
@@ -50,3 +60,20 @@ Pass an ordinal through `.to_sympy()` explicitly to enter this algebra. Foreign 
 - `OrdinaticsSemanticsError`, `MalformedSyntaxError`, `LanguageMembershipError`, `FreeVariableError`, `EvaluationLimitError`: explicit failure categories.
 
 See [semantics](semantics.md) for binding, quotation, and budget rules.
+
+The Hardy step budget does not bound total time or memory. The initial omega-to-the-n expansion in hardy_omega_omega is eager and is not charged as a descent step.
+
+## Migration from 0.3.0
+
+Transfinite dynamical-system stages need an explicit limit rule. Calls that
+previously extrapolated from finite samples can now raise
+UnspecifiedLimitRuleError. A callback failure is surfaced as
+LimitRuleEvaluationError instead of treated as convergence. At the first
+limit the callback can receive the full sampled trajectory, rather than
+only its tail. Finite runs with no supported attractor no longer infer
+one from extrapolated behavior. Import the exceptions from
+ordinatics.dynamics. These rules do not turn finite trajectories into evidence
+of transfinite convergence.
+
+The optional evidence-bound grounding interfaces are not part of the
+dependency-free smoke test. Install the verification extra only if needed.Nested symbolic Veblen terms can be constructed; arbitrary exact ordinal evaluation remains unsupported.

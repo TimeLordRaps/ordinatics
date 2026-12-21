@@ -22,7 +22,10 @@ Ordinatics implements the computable parts of the paper using exact integers and
 
 ## Install
 
-Python 3.10 or newer is required. Install directly from GitHub:
+Python 3.10 or newer is required. The verified published baseline is
+[ordinatics 0.3.0](https://pypi.org/project/ordinatics/0.3.0/). For this
+unpublished 0.4.0 candidate, use a reviewed checkout. Installing directly
+from GitHub follows the default branch:
 
 ```console
 python -m pip install "ordinatics[scientific] @ git+https://github.com/TimeLordRaps/ordinatics.git"
@@ -36,6 +39,27 @@ python -m pip install '.[scientific]'
 ```
 
 The distribution name is `ordinatics`. See [release instructions](https://github.com/TimeLordRaps/ordinatics/blob/main/docs/releasing.md) for package-index publication status and reproducible build commands.
+
+## 0.4.0 candidate highlights
+
+The candidate also includes capture-avoiding substitution, bounded ordinal
+powers, recursive ordinal towers and epsilon indices, and rational-germ calculus.
+See [calculation receipts](docs/calculation-receipts.md) for the Python API
+and [Lean receipt verification](lean-receipts/README.md) for the separate proof lane.
+This is an exact rational-germ layer, not a full hyperreal or surreal implementation.
+
+- Exact left ordinal division and finite natural powers.
+- Hardy-indexed fundamental sequences and budgeted Hardy evaluation. The
+  existing shifted ordinal sequence keeps its indexing.
+- Less-or-equal, inequality, disjunction and implication in bounded formulas.
+- The separate Lean library is not shipped in the Python distribution.
+
+    from ordinatics import OMEGA, Eq, Le, Nat, Or, evaluate, hardy
+
+    q, r = divmod(OMEGA * 3 + 2, OMEGA)
+    assert OMEGA * q + r == OMEGA * 3 + 2 and r < OMEGA
+    assert hardy(OMEGA, 3, max_steps=10) == 6
+    assert evaluate(Or(Eq(Nat(1), Nat(2)), Le(Nat(2), Nat(2))))
 
 ## Ordinary and natural ordinal arithmetic
 
@@ -138,12 +162,15 @@ z0 = veblen(2, 0, symbolic=True)
 assert str(e0) == "ε_0"
 assert e0 < z0 and e0 > OMEGA**100
 
-# Ordinal dynamical systems: orbits and attractors
-sys = OrdinalDynamicalSystem(lambda x: 1 + x)
-orb = sys.orbit(initial_state=0, max_stage=OMEGA + 2)
+# Specify the limit rule for a transfinite orbit; it isn't inferred from its finite prefix.
+system = OrdinalDynamicalSystem(lambda x: 1 + x, limit_rule=lambda _states: OMEGA)
+orb = system.orbit(initial_state=0, max_stage=OMEGA + 2)
 assert orb.stages[OMEGA] == OMEGA
-attractor = sys.find_attractor(0)
-assert attractor.is_fixed_point and attractor.states == (OMEGA,)
+
+# Attractor search detects finite cycles and fixed points, not limit-stage behavior.
+finite_system = OrdinalDynamicalSystem(lambda _state: ZERO)
+attractor = finite_system.find_attractor(0)
+assert attractor.is_fixed_point and attractor.states == (ZERO,)
 ```
 
 ## Typed, bounded satisfaction

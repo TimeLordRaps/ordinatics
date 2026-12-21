@@ -1,6 +1,6 @@
-name: publish to PyPI
+name: manual release dry run
 
-# Manual release dispatch for PyPI Trusted Publishing.
+# Manual validation only. This workflow cannot publish.
 # Canonical releases run automatically on tagged commits via .github/workflows/release.yml.
 on:
   workflow_dispatch:
@@ -16,10 +16,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    environment: pypi
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,7 +36,3 @@ jobs:
       - run: python -m twine check dist/*.whl dist/*.tar.gz
       - run: python scripts/check_release_boundary.py dist/*.zip dist/*.whl dist/*.tar.gz
       - run: python scripts/check_installed_wheel.py --wheel-dir dist
-      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
-        with:
-          packages-dir: dist
-          print-hash: true

@@ -9,7 +9,7 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     # ordinals
@@ -52,11 +52,15 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "Formula": ("ordinatics.semantics", "Formula"),
     "FreeVariableError": ("ordinatics.semantics", "FreeVariableError"),
     "LanguageMembershipError": ("ordinatics.semantics", "LanguageMembershipError"),
+    "Implies": ("ordinatics.semantics", "Implies"),
+    "Le": ("ordinatics.semantics", "Le"),
     "Lt": ("ordinatics.semantics", "Lt"),
     "MalformedSyntaxError": ("ordinatics.semantics", "MalformedSyntaxError"),
     "Mul": ("ordinatics.semantics", "Mul"),
     "Nat": ("ordinatics.semantics", "Nat"),
+    "Ne": ("ordinatics.semantics", "Ne"),
     "Not": ("ordinatics.semantics", "Not"),
+    "Or": ("ordinatics.semantics", "Or"),
     "OrdinaticsSemanticsError": ("ordinatics.semantics", "OrdinaticsSemanticsError"),
     "Term": ("ordinatics.semantics", "Term"),
     "Truth": ("ordinatics.semantics", "Truth"),
@@ -64,6 +68,7 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "evaluate": ("ordinatics.semantics", "evaluate"),
     "free_variables": ("ordinatics.semantics", "free_variables"),
     "rank": ("ordinatics.semantics", "rank"),
+    "substitute": ("ordinatics.semantics", "substitute"),
     # calculus
     "Delta": ("ordinatics.calculus", "Delta"),
     "DifferenceOperator": ("ordinatics.calculus", "DifferenceOperator"),

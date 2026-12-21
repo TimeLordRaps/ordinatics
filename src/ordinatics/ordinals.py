@@ -260,6 +260,74 @@ class Ordinal:
                 factor = factor * factor
         return result
 
+    def divmod(self, other: object) -> tuple[Ordinal, Ordinal]:
+        """Ordinal division: unique ``(q, r)`` with ``self == other * q + r`` and ``r < other``.
+
+        Exact left division on the supported ordinal domain. A zero divisor
+        raises ValueError and unsupported operands raise TypeError.
+        """
+        other_ord = self._operand(other)
+        if other_ord is NotImplemented:
+            raise TypeError("divmod expects an Ordinal or exact integer")
+        if not other_ord:
+            raise ValueError("ordinal division by zero")
+        if self < other_ord:
+            return ZERO, self
+        # Greedy matching from the leading term down. At each step the
+        # remainder's leading term omega**top * coeff must absorb
+        # q = coeff // lead copies of the divisor's leading term
+        # omega**b * lead, contributing quotient term omega**(top-b) * q.
+        # Subtracting divisor * step (by left subtraction) is exact
+        # because divisor * omega**(top-b) has leading term
+        # omega**top * lead <= omega**top * coeff. When q = 0 the leading
+        # term passes wholly to the remainder and we move to the next term
+        # below it -- implemented by peeling one term at a time.
+        b = len(other_ord.coefficients) - 1
+        lead = other_ord.coefficients[b]
+        quotient = ZERO
+        remainder = self
+        while remainder >= other_ord:
+            top = len(remainder.coefficients) - 1
+            coeff = remainder.coefficients[top]
+            # Absorption: when top > b, other * omega**(top-b) has leading
+            # coefficient 1 (the omega factor absorbs the divisor's leading
+            # coefficient), so coeff copies fit. At top == b the divisor's
+            # leading coefficient survives, so coeff // lead copies fit.
+            q_coeff = coeff if top > b else coeff // lead
+            if q_coeff == 0:
+                # Leading term too small for even one divisor copy: it
+                # belongs to the remainder. Peel it off and continue with
+                # the tail below it (remainder = head + tail in CNF).
+                head = Ordinal.omega_power(top) * coeff
+                tail_coeffs = list(remainder.coefficients)
+                tail_coeffs[top] = 0
+                tail = Ordinal(tuple(tail_coeffs))
+                q_tail, r_tail = tail.divmod(other_ord)
+                return quotient + q_tail, head + r_tail
+            step = Ordinal.omega_power(top - b) * q_coeff
+            # The divisor's tail terms can make other*step overshoot the
+            # remainder (e.g. (omega+1)*2 = omega*2+1 > omega*2). Decrease
+            # the step coefficient until it fits; the leading-term estimate
+            # is an upper bound, so this terminates.
+            while other_ord * step > remainder:
+                q_coeff -= 1
+                if q_coeff == 0:
+                    break
+                step = Ordinal.omega_power(top - b) * q_coeff
+            if q_coeff == 0:
+                head = Ordinal.omega_power(top) * coeff
+                tail_coeffs = list(remainder.coefficients)
+                tail_coeffs[top] = 0
+                tail = Ordinal(tuple(tail_coeffs))
+                q_tail, r_tail = tail.divmod(other_ord)
+                return quotient + q_tail, head + r_tail
+            quotient = quotient + step
+            remainder = remainder.left_sub(other_ord * step)
+        return quotient, remainder
+
+    def __divmod__(self, other: object) -> tuple[Ordinal, Ordinal]:
+        return self.divmod(other)
+
     def natural_add(self, other: object) -> Ordinal:
         """Hessenberg sum: add matching coefficients without absorption."""
         other = self._operand(other)
@@ -286,6 +354,50 @@ class Ordinal:
                     left_coefficient * right_coefficient
                 )
         return Ordinal(tuple(values))
+
+    def natural_pow(self, exponent: object) -> Ordinal:
+        """Hessenberg (natural) power: repeated ``natural_mul``.
+
+        ``alpha.natural_pow(n)`` is the ``n``-fold natural product, with
+        ``natural_pow(0) == ONE`` (including ``ZERO.natural_pow(0)``).
+        Uses commutative natural multiplication, not ordinary ``**``.
+        """
+        n = _nonnegative_index(exponent, "exponent")
+        result = ONE
+        base = self
+        while n:
+            if n & 1:
+                result = result.natural_mul(base)
+            n >>= 1
+            if n:
+                base = base.natural_mul(base)
+        return result
+
+    def pow_ordinal(self, exponent: object) -> Ordinal:
+        """Ordinary exponentiation when the result is below omega**omega.
+
+        Finite exponents agree with the existing exponentiation operator.
+        Zero to a positive exponent is zero, including at limits. An exact
+        result outside the represented domain raises ValueError. Like finite
+        power and omega_power, this operation has no allocation budget.
+        """
+        exp = self._operand(exponent)
+        if exp is NotImplemented:
+            raise TypeError("pow_ordinal expects an Ordinal or exact integer")
+        if exp.is_finite:
+            return self ** exp.to_int()
+        if not self:
+            return ZERO
+        if self == ONE:
+            return ONE
+        if not self.is_finite or len(exp.coefficients) != 2:
+            raise ValueError("ordinal power leaves the domain (< omega**omega)")
+
+        # For finite n >= 2, n**omega = omega. At exponent omega*k + m,
+        # the exponent sum rule gives (omega**k) * (n**m).
+        tail, degree = exp.coefficients
+        coefficient = self.to_int() ** tail
+        return Ordinal((0,) * degree + (coefficient,))
 
     def to_sympy(self, symbol: object = None) -> Any:
         """Return a formal polynomial encoding of this normal form.

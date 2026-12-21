@@ -1,13 +1,35 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-20
+
+### Added to Python
+
+- Exact left ordinal quotient and remainder, and natural powers for finite exponents.
+- Less-or-equal, inequality, disjunction and implication in bounded formulas.
+
+- Capture-avoiding substitution for bounded formulas, including binder shadowing and alpha-renaming.
+- Ordinary ordinal powers over the supported finite-degree domain; out-of-domain powers fail explicitly.
+- Recursive Cantor normal form for finite omega towers, epsilon-indexed ordinals, and fundamental sequences.
+- Typed hierarchy, scale, and hypernatural-horizon indices; exact rational-germ standard parts, polynomial derivatives, and right-endpoint sums.
+- Checkable receipts preserve undefined points through cancellation. The separate Mathlib proof lane checks receipts, not the Python implementation.
+
+### Migration from 0.3.0
+
+- Transfinite orbit calls require an explicit limit rule and propagate callback failures. See docs/api.md for migration details.
+
+### Compatibility and limits
+
+- Existing shifted fundamental sequences keep their indexing; Hardy has a separate convention.
+- The rational-germ layer is not a full hyperreal, surreal, or transfer implementation. Its typed indices have explicit bounds and no implicit cross-kind conversions.
+- The date marks candidate preparation, not publication. Hosted qualification and release remain separate.
+
 
 - `ordinatics.fundamental`: Hardy-indexed fundamental sequences and the Hardy hierarchy below `omega**omega`, with an explicit step budget and `HardyBudgetError`; lazily exported.
 - Tests: exact exponent-axis checks of `rational_power_image` (needs the `scientific` extra), a bounded-grid property test of the rank order of the omegas, and a differential test of the Hardy descent.
 - Docs: `docs/exponent_axis_and_rank_order.md` records checked claims separately from owner statements and open items.
 - Lean 4 transfinite declarations in `lean4/`: `Ordinatics.Transfinite`, a structure over an abstract forming substrate bundling the ordinal limit, successor and application with five clauses, including the declared position of a deriver at the limit. `Ordinatics.Satisfiable` exhibits a two-chain model, so instantiating the structure is a consistent assumption rather than an empty one.
 - Lean conformance job: the pinned toolchain is installed from a digest-checked Elan release, the library is built, and `Probe.lean` reports each claim-bearing declaration's axiom dependencies. The job gates on a constructed model, no `Classical.choice`, and no admissions.
-- The Lean library is not part of the Python distribution and is shipped in neither the wheel nor the sdist.
+- Both Lean proof lanes are in the repository/source archive, not the wheel or Python sdist.
 - `Ordinatics.Independence`: `Laws`, the four substrate laws of `Transfinite` with the deriver removed, and `Transfinite.toLaws` showing that is all of the deriver-free content. `TwoChainModel.deriver_position_not_derivable` proves `deriverAtLimit` is independent of those laws: one substrate satisfies them with the deriver named as the limit and with it named as ground, so the position cannot be derived from them and must be declared.
 - `Ordinatics.ReachableLimitModel`: a second model in which `limitIsLimit` has a satisfiable antecedent, so the least-upper-bound clause is proved rather than discharged vacuously as it is in `TwoChainModel`.
 - The Lean conformance gate pins the probe's line count and checks the independence and non-vacuous-model reports, so a dropped `#print axioms` line fails the job.

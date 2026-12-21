@@ -162,12 +162,15 @@ z0 = veblen(2, 0, symbolic=True)
 assert str(e0) == "ε_0"
 assert e0 < z0 and e0 > OMEGA**100
 
-# Ordinal dynamical systems: orbits and attractors
-sys = OrdinalDynamicalSystem(lambda x: 1 + x)
-orb = sys.orbit(initial_state=0, max_stage=OMEGA + 2)
+# Specify the limit rule for a transfinite orbit; it isn't inferred from its finite prefix.
+system = OrdinalDynamicalSystem(lambda x: 1 + x, limit_rule=lambda _states: OMEGA)
+orb = system.orbit(initial_state=0, max_stage=OMEGA + 2)
 assert orb.stages[OMEGA] == OMEGA
-attractor = sys.find_attractor(0)
-assert attractor.is_fixed_point and attractor.states == (OMEGA,)
+
+# Attractor search detects finite cycles and fixed points, not limit-stage behavior.
+finite_system = OrdinalDynamicalSystem(lambda _state: ZERO)
+attractor = finite_system.find_attractor(0)
+assert attractor.is_fixed_point and attractor.states == (ZERO,)
 ```
 
 ## Typed, bounded satisfaction

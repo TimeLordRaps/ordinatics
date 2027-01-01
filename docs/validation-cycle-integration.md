@@ -2,7 +2,7 @@
 
 Recorded September 10, 2026 for Ordinatics development version `0.2.0.dev0`,
 with exact Hypermath pin
-[`b35b795c13390e5e10430238e033955ca5053847`](https://github.com/TimeLordRaps/hypermath/tree/b35b795c13390e5e10430238e033955ca5053847).
+`b35b795c13390e5e10430238e033955ca5053847`.
 This record supersedes the older validation snapshot for the current review;
 it does not rewrite that snapshot's outcomes. A different dependency pin,
 source change, or altered audit mechanism requires fresh evidence.

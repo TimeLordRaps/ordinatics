@@ -27,7 +27,7 @@ NumPy 2.5.3, and SciPy 1.18.1.
 ## Grounding
 
 The locked Hypermath commit is
-[`34c9c99345bb3cdeac7be9a67713d9aa0c99d6da`](https://github.com/TimeLordRaps/hypermath/tree/34c9c99345bb3cdeac7be9a67713d9aa0c99d6da).
+`34c9c99345bb3cdeac7be9a67713d9aa0c99d6da`.
 Its fresh audit and replay completed: all ten native processes and the
 assumption policy passed. Proof admissibility failed because the current
 self-derivation proof still depends on admissions. Self-derivation, source
